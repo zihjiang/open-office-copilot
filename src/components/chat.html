@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI聊天助手</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/chat.css">
+</head>
+<body>
+    <div class="chat-container">
+        <!-- 聊天头部 -->
+        <div class="chat-header">
+            <div class="chat-title">
+                <h3>AI助手</h3>
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">未连接</span>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="btn-icon" id="settingsBtn" title="设置">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="clearBtn" title="清空对话">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3,6 5,6 21,6"></polyline>
+                        <path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 聊天消息区域 -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <div class="welcome-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <h4>欢迎使用AI助手</h4>
+                <p>我可以帮助您处理Office文档相关的任务，包括：</p>
+                <ul>
+                    <li>文档内容总结和分析</li>
+                    <li>文本翻译和优化</li>
+                    <li>Excel公式生成</li>
+                    <li>PowerPoint大纲创建</li>
+                    <li>数据分析和图表建议</li>
+                </ul>
+                <p>请先在设置中配置您的AI服务，然后开始对话。</p>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <div class="input-actions">
+                    <button class="btn-icon" id="attachBtn" title="附加文档内容">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                    </button>
+                </div>
+                <textarea 
+                    id="messageInput" 
+                    class="message-input" 
+                    placeholder="输入您的问题或需求..."
+                    rows="1"
+                    maxlength="2000"
+                ></textarea>
+                <button class="send-button" id="sendBtn" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22,2 15,22 11,13 2,9"></polygon>
+                    </svg>
+                </button>
+            </div>
+            <div class="input-footer">
+                <div class="char-count">
+                    <span id="charCount">0</span>/2000
+                </div>
+                <div class="quick-actions">
+                    <button class="quick-action-btn" data-action="summarize">总结文档</button>
+                    <button class="quick-action-btn" data-action="translate">翻译</button>
+                    <button class="quick-action-btn" data-action="improve">优化文本</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>AI正在思考中...</p>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div class="modal-overlay" id="settingsModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>AI设置</h3>
+                <button class="btn-close" id="closeSettingsBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="providerSelect">AI提供商</label>
+                    <select id="providerSelect" class="form-control">
+                        <option value="openai">OpenAI</option>
+                        <option value="claude">Anthropic Claude</option>
+                        <option value="azure-openai">Azure OpenAI</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modelSelect">模型</label>
+                    <select id="modelSelect" class="form-control">
+                        <!-- 动态填充 -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <div class="info-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        <span>API密钥已在服务器端配置，无需手动设置</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="temperatureSlider">创造性 (<span id="temperatureValue">0.7</span>)</label>
+                    <input type="range" id="temperatureSlider" class="form-range" min="0" max="1" step="0.1" value="0.7">
+                    <small class="form-text">较低值更保守，较高值更有创意</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="maxTokensInput">最大回复长度</label>
+                    <input type="number" id="maxTokensInput" class="form-control" min="100" max="4000" value="2000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="systemPromptTextarea">系统提示</label>
+                    <textarea id="systemPromptTextarea" class="form-control" rows="3" placeholder="自定义AI助手的行为和角色..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <div class="form-check">
+                        <input type="checkbox" id="streamResponseCheck" class="form-check-input" checked>
+                        <label for="streamResponseCheck" class="form-check-label">启用流式响应</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../config/aiConfig.js"></script>
+    <script src="../services/aiService.js"></script>
+    <script src="chat.js"></script>
+</body>
+</html>
