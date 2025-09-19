@@ -345,7 +345,8 @@ class DocumentActions {
         () => {
           // onComplete 回调
           this.currentResult = result;
-          this.currentResultForApply = null;
+          // 将Markdown转换为纯文本用于应用到文档
+          this.currentResultForApply = this.markdownToPlainText(result);
           this.hideProgress();
           this.showResultPreview(result, '润色结果');
         },
@@ -393,13 +394,15 @@ class DocumentActions {
       
       let result = '';
       await this.documentService.summarizeSelectedTextStream(
+        '简要', // 添加缺失的summaryType参数
         (chunk) => {
           result += chunk;
           this.updatePreviewContent(result);
         },
         () => {
           this.currentResult = result;
-          this.currentResultForApply = null;
+          // 将Markdown转换为纯文本用于应用到文档
+          this.currentResultForApply = this.markdownToPlainText(result);
           this.hideProgress();
           this.showResultPreview(result, '总结结果');
         },
@@ -431,14 +434,15 @@ class DocumentActions {
       this.showProgress('正在扩写文本...');
       
       let result = '';
-      await this.documentService.expandSelectedTextStream(
+      await this.documentService.expandTextStream(
         (chunk) => {
           result += chunk;
           this.updatePreviewContent(result);
         },
         () => {
           this.currentResult = result;
-          this.currentResultForApply = null;
+          // 将Markdown转换为纯文本用于应用到文档
+          this.currentResultForApply = this.markdownToPlainText(result);
           this.hideProgress();
           this.showResultPreview(result, '扩写结果');
         },
@@ -470,14 +474,15 @@ class DocumentActions {
       this.showProgress('正在校对文本...');
       
       let result = '';
-      await this.documentService.proofreadSelectedTextStream(
+      await this.documentService.proofreadTextStream(
         (chunk) => {
           result += chunk;
           this.updatePreviewContent(result);
         },
         () => {
           this.currentResult = result;
-          this.currentResultForApply = null;
+          // 将Markdown转换为纯文本用于应用到文档
+          this.currentResultForApply = this.markdownToPlainText(result);
           this.hideProgress();
           this.showResultPreview(result, '校对结果');
         },
@@ -509,7 +514,7 @@ class DocumentActions {
       this.showProgress('正在排版文本...');
       
       let result = '';
-      await this.documentService.formatSelectedTextStream(
+      await this.documentService.formatTextStream(
         (chunk) => {
           result += chunk;
           this.updatePreviewContent(result);
@@ -555,7 +560,8 @@ class DocumentActions {
         },
         () => {
           this.currentResult = result;
-          this.currentResultForApply = null;
+          // 将Markdown转换为纯文本用于应用到文档
+          this.currentResultForApply = this.markdownToPlainText(result);
           this.hideProgress();
           this.showResultPreview(result, '翻译结果');
         },
